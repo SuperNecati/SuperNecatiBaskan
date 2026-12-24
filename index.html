@@ -3230,7 +3230,7 @@ function t17Place(W,H,r,w,h){
  else{sx=cl(cx,x+12,x+w-12);sy=y+h;ex=cx;ey=r.t-5}
  return {x,y,sx,sy,ex,ey,side};
 }
-let t17Current=null,t17Target=null,t17Frame=0,t17Shown='';
+let t17Current=null,t17Target=null,t17Frame=0,t17Shown='',t172Pending=null;
 const T172_VIEWS={legacy:'legacy-modal',estate:'legacy-modal',club:'ux-drawer',politics:'ux-drawer',squad:'sports-modal',league:'sports-modal',news:'news-modal'};
 function t17AnyModal(){return ['menu-modal','ux-drawer','legacy-modal','sports-modal','news-modal'].some(id=>!$(id).hidden)}
 function t172CloseView(view){const id=T172_VIEWS[view];if(!id||$(id).hidden)return;if(id==='legacy-modal')closeLegacy();else if(id==='ux-drawer')closeDossier();else if(id==='sports-modal')closeSport();else if(id==='news-modal')closeNews()}
@@ -3308,9 +3308,9 @@ function t16Setup(){
   if($('tutorial-layer').hidden||!t17Current||!t17Target)return;
   const button=e.target.closest?.('button'),step=t17Current,t=state?.tutorial16;
   if(!button||!t?.active||!['select','open','close'].includes(step.mode)||!(t17Target.contains(button)||e.composedPath?.().includes(t17Target)))return;
-  const key=t.key,sub=t.sub;
+  const key=t.key,sub=t.sub,token={};t172Pending=token;
   // Capture before the real click handler, advance only after that handler has opened/closed the panel.
-  setTimeout(()=>{if(state?.tutorial16!==t||!t.active||t.key!==key||t.sub!==sub)return;
+  setTimeout(()=>{if(t172Pending!==token)return;t172Pending=null;if(state?.tutorial16!==t||!t.active||t.key!==key||t.sub!==sub)return;
    const next=t17Steps(state)[sub+1];
    if(step.mode==='open'&&next?.view&&$(T172_VIEWS[next.view]).hidden)return;
    if(step.mode==='close'&&step.view&&!$(T172_VIEWS[step.view]).hidden)return;
@@ -3321,7 +3321,7 @@ function t16Setup(){
  document.addEventListener('keydown',e=>{if($('tutorial-layer').hidden||!t17Current)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();skip();return}if(e.key.toLowerCase()==='o'||e.key.toLowerCase()==='r'){e.preventDefault();e.stopImmediatePropagation();return}if(e.key!=='Tab')return;e.stopImmediatePropagation();
  const nodes=[...$('tutorial-coach').querySelectorAll('button:not([hidden]):not([disabled])')];if(t17Current.mode!=='info'&&t17Target){if(t17Target.matches('button:not([disabled])'))nodes.unshift(t17Target);else nodes.unshift(...t17Target.querySelectorAll('button:not([disabled])'))}const live=nodes.filter(x=>x.getClientRects().length);if(!live.length)return;e.preventDefault();const i=live.indexOf(document.activeElement);live[(i+(e.shiftKey?-1:1)+live.length)%live.length].focus({preventScroll:true})},true);
  window.addEventListener('resize',t17Schedule,{passive:true});window.addEventListener('scroll',t17Schedule,{passive:true});document.addEventListener('scroll',t17Schedule,{passive:true,capture:true});window.visualViewport?.addEventListener('resize',t17Schedule,{passive:true});
- if(typeof MutationObserver!=='undefined'){const obs=new MutationObserver(()=>{if(state?.tutorial16?.active&&scene==='office')t16Render()});for(const id of ['menu-modal','ux-drawer','legacy-modal','sports-modal','news-modal'])obs.observe($(id),{attributes:true,attributeFilter:['hidden']})}
+ if(typeof MutationObserver!=='undefined'){const obs=new MutationObserver(()=>{if(!t172Pending&&state?.tutorial16?.active&&scene==='office')t16Render()});for(const id of ['menu-modal','ux-drawer','legacy-modal','sports-modal','news-modal'])obs.observe($(id),{attributes:true,attributeFilter:['hidden']})}
 }
 
 setupUX();t16Setup();$('estate-open').onclick=openEstate;$('legacy-open').onclick=openLegacy;$('political-open').onclick=openLegacy;$('legacy-close').onclick=closeLegacy;$('legacy-done').onclick=closeLegacy;$('legacy-modal').onclick=e=>{if(e.target===$('legacy-modal'))closeLegacy()};$('squad-open').onclick=()=>openSport('squad');$('league-open').onclick=()=>openSport('league');$('sports-close').onclick=closeSport;$('sport-squad').onclick=()=>renderSportModal('squad');$('sport-league').onclick=()=>renderSportModal('league');$('sports-modal').onclick=e=>{if(e.target===$('sports-modal'))closeSport()};$('news-open').onclick=openNews;$('news-ticker-open').onclick=openNews;$('news-side').onclick=openNews;$('news-close').onclick=closeNews;$('news-modal').onclick=e=>{if(e.target===$('news-modal'))closeNews()};$('stats-toggle').onclick=()=>{const open=$('stats').classList.toggle('expanded');$('stats-toggle').textContent=open?'Göstergeleri daralt ▴':'Tüm kulüp göstergeleri ▾';$('stats-toggle').setAttribute('aria-expanded',String(open))};$('start').onclick=()=>begin();$('resume').onclick=()=>t16Resume(false);$('again').onclick=()=>{state=t16Start(fresh());syncRosterStats(state);locked=false;sound('paper');persist();render()};$('end-home').onclick=()=>{state=null;setScene('landing')};$('home').onclick=()=>{if(locked)return;persist();state=null;setScene('landing')};$('approve').onclick=()=>stamp(true);$('reject').onclick=()=>stamp(false);$('audit-btn').onclick=()=>{if(locked||!state)return;state.audit=!state.audit;sound('paper');persist();renderDocs()};$('sound').onclick=()=>{if(audioVolume===0){audioVolume=100;muted=false;storePreferences()}else muted=!muted;try{localStorage.setItem('necati-azizin-sound',muted?'off':'on')}catch{}updateSound();if(!muted)sound('paper')};
