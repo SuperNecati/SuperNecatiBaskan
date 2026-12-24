@@ -1246,6 +1246,7 @@ body[data-spotlight="on"] #office .ux-hud{position:static!important}
 #tutorial-mini button{min-height:36px;border:1px solid #8e794c;background:#293b33;color:#f5dc9a;padding:5px 9px;border-radius:3px;font-size:12px;font-weight:750}
 #tutorial-layer{position:fixed;inset:0;z-index:2000;pointer-events:none;isolation:isolate;font-family:var(--body,system-ui,sans-serif)}
 .tutorial-shade{position:absolute;background:rgba(5,9,13,.78);pointer-events:auto;touch-action:pan-y}
+body[data-spotlight=on] #legacy-modal .legacy-dialog,body[data-spotlight=on] #news-modal .newspaper{scroll-padding-top:12px}
 #tutorial-ring{position:absolute;border:3px solid #ffe2a1;border-radius:8px;box-shadow:0 0 0 2px #946317,0 0 18px 4px #edba58a6;pointer-events:none;z-index:1}
 #tutorial-holeblock{position:absolute;pointer-events:auto;z-index:2;background:transparent}
 #tutorial-arrow{position:absolute;z-index:3;pointer-events:none;height:5px;background:#ffe2a1;border-radius:3px;box-shadow:0 0 7px #dca247;transform-origin:0 50%}
@@ -3148,7 +3149,7 @@ function t16Lesson(s){
 }
 // A lesson contains short, single-target coach marks; gameplay decisions stay real.
 function t17Steps(s){
- const info=(target,title,copy)=>({target,title,copy,mode:'info'}),select=(target,title,copy)=>({target,title,copy,mode:'select'}),action=(target,title,copy)=>({target,title,copy,mode:'action'}),open=(target,title,copy)=>({target,title,copy,mode:'open'});
+ const info=(target,title,copy,view)=>({target,title,copy,mode:'info',view}),select=(target,title,copy)=>({target,title,copy,mode:'select'}),action=(target,title,copy)=>({target,title,copy,mode:'action'}),open=(target,title,copy)=>({target,title,copy,mode:'open'}),close=(target,title,copy,view)=>({target,title,copy,mode:'close',view});
  if(s.stage==='campaign'){
   if(s.phase===0)return [
    info('#ux-support-stat','Kongre desteği','Bu gösterge senin mevcut desteğin. İlk seçimde en az %50 oy almaya çalış.'),
@@ -3161,11 +3162,58 @@ function t17Steps(s){
  }
  if(s.stage==='election'&&s.report?.initial)return [info('#ux-vote-stat','Seçim sonucu','Bu gerçek sandık sonucudur. En az %50 oy ile başkanlık başlar.'),action('#report button','Başkanlık odasına geç','Seçim tamamlandı. Şimdi başkanlık masasına geçmek için bu düğmeye bas.')];
  if(s.year!==1)return [];
- if(s.stage==='briefing'&&s.phase===0)return [info('#ux-support-stat','Kongre desteği','Kürsüdeki mevcut desteğini gösterir. Kararların ve konuşmaların bunu değiştirir.'),info('#ux-vote-stat','Sandık tahmini','Bu farklı bir göstergedir: delegeler ve rakipleri hesaba katan tahmini oy aralığıdır.'),open('#legacy-open','Kongre defteri','Buradan delege gruplarını ve rakipleri inceleyebilirsin. Açabilir veya devam edebilirsin.')];
- if(s.stage==='season'&&s.phase===0)return [info('#ux-cash-stat','Kasa','Kulübün bugün kullanabileceği nakit. Artı (+) nakit girişi, eksi (−) nakit çıkışıdır.'),info('#ux-debt-stat','Toplam borç','Kulübün toplam yükümlülüğü. Borç artışı ile kullanılabilir nakit aynı şey değildir.'),open('#ux-club','Kulüp ve maliye','Gelir, gider, borç ve daha ayrıntılı mali göstergeleri buradan incele.'),info('#ux-impact','İmzanın ilk etkisi','Her sözleşmede kısa vadeli nakit ve kongre etkisini görürsün. Ayrıntıları okuyup kararını ver.')];
- if(s.stage==='season'&&s.phase===1)return [info('#ux-rank-stat','Lig sırası','Bu kutu sezonun güncel sıra tahminini gösterir. Kadro ve diğer sportif kararlarınla değişir.'),open('#squad-open','Kadro dosyası','Yaş, değer, maaş, sakatlık riski ve oyuncuların durumunu burada görürsün.'),open('#league-open','Lig ve fikstür','Lig tablosu, maç sonuçları ve fikstür bu dosyada. Kapatıp transfer kararına dönebilirsin.')];
- if(s.stage==='season'&&s.phase===2)return [open('#audit-btn','Ayrıntılı etki analizi','İlk etki dışında kalan sözleşme koşullarını açmak için bu düğmeyi kullanabilirsin. Bazı kararların bedeli daha sonra ortaya çıkar.')];
- if(s.stage==='briefing'&&s.phase===3)return [open('#ux-politics','Vaatler ve yönetim','Verdiğin sözlerin vadeleri ve yönetim kurulunun durumu bu ekranda.'),open('#ux-news','Basın','Kulüple ilgili gelişmeleri ve haberleri buradan takip edebilirsin.'),info('#legacy-open','Başkanlık masası hazır','Artık temel göstergeleri tanıyorsun. Kongre defterini, sportif ve mali dosyaları gerektiğinde aç. Başkanlık senin.')];
+ if(s.stage==='briefing'&&s.phase===0)return [
+  info('#ux-support-stat','Kongre desteği','Kürsüdeki mevcut desteğini gösterir. Kararların ve konuşmaların bunu değiştirir.'),
+  info('#ux-vote-stat','Sandık tahmini','Bu farklı bir göstergedir: delegeler ve rakipleri hesaba katan tahmini oy aralığıdır.'),
+  open('#legacy-open','Kongre defterini aç','Bu dosyada seçimleri, delege gruplarını ve rakiplerini göreceksin. İşaretli düğmeye bas.'),
+  info('#legacy-list .mandate-modal-totals','Kongre hesabı','Söz ve demeçlerden kazandığın desteği, kararların etkisini ve güncel desteğini burada karşılaştır.','legacy'),
+  info('#legacy-list .pol-cell:first-child','Kongre dağılımı','Kongre payı grubun delege oranı; yakınlık ise Necati’ye desteğidir. Diğer grupların da kendi oy ağırlıkları ve beklentileri vardır.','legacy'),
+  info('#legacy-list .rival-card:first-of-type, #legacy-list .rival-card','Rakip adaylar','Adaylık gücü ve kişisel güven farklıdır. Yönetimde veya dışarıda olan rakiplerin gelişimini takip et.','legacy'),
+  info('#legacy-list .memory-section .memory-card:first-of-type, #legacy-list .memory-card','Karakter defteri','Muhatapların önceki konuşmaları ve kararları hatırlar. Yakınlık ve kırgınlık sonraki ilişkileri değiştirir.','legacy'),
+  info('#legacy-list > .mandate-modal-section:first-of-type, #legacy-list > .mandate-modal-section','Seçim kayıtları','Geçmiş sandık sonuçların burada kalır. İlerleyen dönemlerde yeni seçim tutanakları eklenecek.','legacy'),
+  close('#legacy-close','Masaya dön','Kongre defterini artık tanıyorsun. Kapat ve bir sonraki demece dön.','legacy')];
+ if(s.stage==='season'&&s.phase===0)return [
+  info('#ux-cash-stat','Kasa','Kulübün bugün kullanabileceği nakit. Artı (+) nakit girişi, eksi (−) nakit çıkışıdır.'),
+  info('#ux-debt-stat','Toplam borç','Kulübün toplam yükümlülüğü. Borç artışı ile kullanılabilir nakit aynı şey değildir.'),
+  open('#ux-club','Kulüp ve maliye dosyasını aç','Kulübün mali ve sportif durumunu gösteren ayrıntılı dosyayı aç.'),
+  info('#stats .club-category:nth-child(1) .metric:nth-child(4)','Mali durum','Burada nakit, borç, yıllık maaş, yüksek faizli borç ve temlikli gelirleri ayrı ayrı izlersin.','club'),
+  info('#stats .club-category:nth-child(2) .metric:nth-child(3)','Sportif durum','Kadro değeri, yaş, sakatlık riski, sağlık ekibi, teknik istikrar ve kadro gücü bu grupta.','club'),
+  info('#stats .club-category:nth-child(3) .metric:nth-child(3)','Camia ve yönetim','Taraftar, delege güveni, camia huzuru ve muhalefetin gücü birbirinden farklı göstergelerdir.','club'),
+  info('#forecast-grid','Sezon projeksiyonu','Bu dört kutu sezon sonu kasa, borç, lig ve sandık için tahmin verir; kesin sonuç değildir.','club'),
+  info('#estate-art','Stadyumun durumu','Stadyumun görünümü ve yıpranma derecesi kararlarınla değişir.','club'),
+  close('#ux-drawer-close','Mali dosyayı kapat','Başkanlık masasına dönmek için kapatma düğmesine bas.','club'),
+  open('#estate-open','Kulübün durumunu aç','Kulübün uzun vadeli değişimini ayrı dosyadan takip edebilirsin.'),
+  info('#legacy-list .estate-sheet canvas','Tesis ve varlıklar','Tesislerin, mali tablonun ve kulübün genel yıpranmasının özetini gösterir.','estate'),
+  close('#legacy-close','Durum dosyasını kapat','İmza masasına dön.','estate'),
+  info('#ux-impact','İmzanın ilk etkisi','Her sözleşmede kısa vadeli nakit ve kongre etkisini görürsün. Ayrıntıları okuyup kararını ver.')];
+ if(s.stage==='season'&&s.phase===1)return [
+  info('#ux-rank-stat','Lig sırası','Bu kutu sezonun güncel sıra tahminini gösterir. Kadro ve diğer sportif kararlarınla değişir.'),
+  open('#squad-open','Kadro dosyasını aç','Sportif dosyanı açarak oyuncu bilgilerini ve ilk 11’i incele.'),
+  info('#sports-content .sport-summary','Kadro özeti','Oyuncu sayısı, yaş ortalaması, toplam kadro değeri ve yıllık maaş yükü.','squad'),
+  info('#sports-content .lineup-quick','İlk 11 seçimi','Sezon hazırlığında güce, şöhrete veya yaşa göre ilk 11’i seçebilirsin. Bu turda kadron değişmeyecek.','squad'),
+  info('#sports-content .pitch-zone:first-child','Sahadaki diziliş','Mevkilere göre ilk 11’i görürsün. Her forma oyuncunun gücünü ve yaşını gösterir.','squad'),
+  info('#sports-content .sport-table thead','Oyuncu tablosu','Yaş, güç, piyasa değeri, maaş, kontrat ve sakatlık riski oyuncu bazında listelenir. Telefonda tabloyu yana kaydırabilirsin.','squad'),
+  close('#sports-close','Kadro dosyasını kapat','Şimdi masadan lig dosyasını açacağız.','squad'),
+  open('#league-open','Lig ve fikstürü aç','Ligdeki rakipleri, puanları ve maçları incelemek için işaretli düğmeye bas.'),
+  info('#sports-content .sport-summary','Lig özeti','Sıra, puan, atılan ve yenilen goller gösterilir. Sezon başında bunlar tahminidir.','league'),
+  info('#sports-content .league-table thead','Puan tablosu','Oynanan maç, galibiyet, beraberlik, mağlubiyet, averaj ve puan bilgileri.','league'),
+  info('#sports-content .fixture-row:first-child','Fikstür','Her haftanın rakibi ve skoru. TAHMİN yazan maçlar henüz kesinleşmemiştir.','league'),
+  close('#sports-close','Sportif dosyayı kapat','Masaya dön ve önündeki transfer dosyasını değerlendir.','league')];
+ if(s.stage==='season'&&s.phase===2)return [
+  {...open('#audit-btn','Ayrıntılı etki analizini aç','İşaretli düğmeye basarak sözleşmenin ek inceleme raporunu aç.'),auditOpen:true},
+  info('#audit > strong','Ek inceleme raporu','İlk etkide görünmeyen koşulları ve ileriye dönük riskleri burada incele. Karar vermeden önce oku.')];
+ if(s.stage==='briefing'&&s.phase===3)return [
+  open('#ux-politics','Vaatler ve yönetimi aç','Kongrede verdiğin sözleri ve yönetim kurulunu gösteren dosyayı aç.'),
+  info('#promises','Vaat defteri','Verdiğin sözlerin vadesi ve güncel durumu burada kayıtlı.','politics'),
+  info('#board-list .boardmember:first-child','Yönetim kurulu','Her yöneticinin sorumluluk alanı, nüfuzu ve adaylık gücü ayrı gösterilir.','politics'),
+  info('#history','Sezon kayıtları','Tamamladığın sezonların sonuçları biriktikçe buradan inceleyebilirsin.','politics'),
+  info('#press-heat','Basın baskısı','Basının gündemini ve güncel baskısını takip et.','politics'),
+  close('#ux-drawer-close','Yönetim dosyasını kapat','Masaya dönerek haber merkezini açacağız.','politics'),
+  open('#ux-news','Basın arşivini aç','Gazetecilerin haberlerini takip etmek için işaretli düğmeye bas.'),
+  info('#news-modal .reporters','Gazeteciler','SAÇ, Botoks Ercan ve Kibar Kenan kulüp gündemini farklı biçimlerde yorumlar.','news'),
+  info('#news-archive > :first-child','Haber arşivi','En güncel haberler üstte yer alır. Kararlarını, krizleri ve basın tepkilerini buradan takip edebilirsin.','news'),
+  close('#news-close','Basın arşivini kapat','Kapatma düğmesine bas ve masaya dön.','news'),
+  info('#legacy-open','Başkanlık masası hazır','Bütün ana dosyaları açıp inceledin. Artık bunları istediğin zaman kullanabilirsin.')];
  return [];
 }
 // Pure placement routine, tested against mobile and desktop viewport edge cases.
@@ -3182,8 +3230,20 @@ function t17Place(W,H,r,w,h){
  else{sx=cl(cx,x+12,x+w-12);sy=y+h;ex=cx;ey=r.t-5}
  return {x,y,sx,sy,ex,ey,side};
 }
-let t17Current=null,t17Target=null,t17Frame=0,t17ModalState=false,t17Shown='';
+let t17Current=null,t17Target=null,t17Frame=0,t17Shown='';
+const T172_VIEWS={legacy:'legacy-modal',estate:'legacy-modal',club:'ux-drawer',politics:'ux-drawer',squad:'sports-modal',league:'sports-modal',news:'news-modal'};
 function t17AnyModal(){return ['menu-modal','ux-drawer','legacy-modal','sports-modal','news-modal'].some(id=>!$(id).hidden)}
+function t172CloseView(view){const id=T172_VIEWS[view];if(!id||$(id).hidden)return;if(id==='legacy-modal')closeLegacy();else if(id==='ux-drawer')closeDossier();else if(id==='sports-modal')closeSport();else if(id==='news-modal')closeNews()}
+function t172EnsureView(view){
+ if(!view)return true;if(!$('menu-modal').hidden)return false;
+ const id=T172_VIEWS[view];if(!id)return false;
+ for(const v of ['legacy','club','squad','news'])if(T172_VIEWS[v]!==id&&!$(T172_VIEWS[v]).hidden)t172CloseView(v);
+ if($(id).hidden){if(view==='legacy')openLegacy();else if(view==='estate')openEstate();else if(view==='club'||view==='politics')openDossier(view);else if(view==='squad'||view==='league')openSport(view);else if(view==='news')openNews()}
+ else if(id==='legacy-modal'&&((view==='estate')!==$('legacy-intro').hidden)){if(view==='estate')openEstate();else openLegacy()}
+ else if(id==='ux-drawer'&&uxDrawerTab!==view)selectDossier(view);
+ else if(id==='sports-modal'&&sportsTab!==view)renderSportModal(view);
+ return !$(id).hidden;
+}
 function t17Hide(){ $('tutorial-layer').hidden=true;document.body.removeAttribute('data-spotlight');t17Target=null;t17Current=null;t17Shown=''; }
 function t17Rect(el,l,t,w,h){Object.assign(el.style,{left:l+'px',top:t+'px',width:Math.max(0,w)+'px',height:Math.max(0,h)+'px'})}
 function t17Layout(){
@@ -3192,6 +3252,8 @@ function t17Layout(){
  if(!W||!H)return;
  const r={l:Math.max(0,Math.min(W,box.left-pad)),t:Math.max(0,Math.min(H,box.top-pad)),r:Math.max(0,Math.min(W,box.right+pad)),b:Math.max(0,Math.min(H,box.bottom+pad))};
  if(r.r-r.l<3||r.b-r.t<3){t17Target.scrollIntoView({block:'center',behavior:'instant'});return}
+ // Clip wide player tables to their actual scroll container and avoid highlighting invisible columns.
+ if(t17Current.view&&t17Target.closest){const wrap=t17Target.closest('.sport-scroll');if(wrap){const a=wrap.getBoundingClientRect();r.l=Math.max(r.l,a.left);r.r=Math.min(r.r,a.right);r.t=Math.max(r.t,a.top);r.b=Math.min(r.b,a.bottom)}}
  t17Rect($('tutorial-ring'),r.l,r.t,r.r-r.l,r.b-r.t);
  t17Rect($('shade-top'),0,0,W,r.t);t17Rect($('shade-bottom'),0,r.b,W,H-r.b);t17Rect($('shade-left'),0,r.t,r.l,r.b-r.t);t17Rect($('shade-right'),r.r,r.t,W-r.r,r.b-r.t);
  t17Rect($('tutorial-holeblock'),r.l,r.t,r.r-r.l,r.b-r.t);$('tutorial-holeblock').hidden=t17Current.mode!=='info';
@@ -3200,18 +3262,24 @@ function t17Layout(){
  arrow.hidden=len<8;arrow.style.left=p.sx+'px';arrow.style.top=(p.sy-2.5)+'px';arrow.style.width=len+'px';arrow.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
 }
 function t17Schedule(){if(t17Frame)return;t17Frame=requestAnimationFrame(()=>{t17Frame=0;t17Layout()})}
-function t17Advance(delta=1){if(!state?.tutorial16?.active)return;const t=state.tutorial16;t.sub=Math.max(0,(t.sub||0)+delta);persist();t16Render()}
+function t17Advance(delta=1){
+ if(!state?.tutorial16?.active)return;const t=state.tutorial16,list=t17Steps(state),next=Math.max(0,(t.sub||0)+delta);
+ const prev=list[t.sub||0],upcoming=list[next];
+ if(prev?.view&&prev.view!==upcoming?.view)t172CloseView(prev.view);
+ t.sub=next;persist();t16Render()
+}
 function t17Show(lesson,step,index,count,key){
- if(t17AnyModal()){t17Hide();$('tutorial-mini').hidden=true;return}
+ if(!$('menu-modal').hidden||(!step.view&&t17AnyModal())||(step.view&&!t172EnsureView(step.view))){t17Hide();$('tutorial-mini').hidden=true;return}
+ if(step.auditOpen&&state.audit){state.audit=false;renderDocs();persist()}
  const target=document.querySelector(step.target);if(!target||target.hidden||!target.getClientRects().length){t17Advance();return}
  const displayKey=key+':'+index,changed=t17Shown!==displayKey;t17Current=step;t17Target=target;t17Shown=displayKey;
  $('tutorial-mini').hidden=true;$('tutorial-layer').hidden=false;document.body.setAttribute('data-spotlight','on');
  $('tutorial-step').textContent='ÖĞRETİCİ '+lesson.n+'/7 · '+(index+1)+'/'+count;
  $('tutorial-progress').setAttribute('aria-label',lesson.n+' / 7');Array.from($('tutorial-progress').children).forEach((el,i)=>el.classList.toggle('reached',i<lesson.n));
- $('tutorial-title').textContent=step.title;$('tutorial-copy').textContent=step.copy;$('tutorial-back').hidden=index===0;$('tutorial-next').hidden=step.mode==='action';$('tutorial-action-note').hidden=step.mode==='info'||step.mode==='open';
+ $('tutorial-title').textContent=step.title;$('tutorial-copy').textContent=step.copy;$('tutorial-back').hidden=index===0;$('tutorial-next').hidden=['action','open','close'].includes(step.mode);$('tutorial-action-note').hidden=step.mode==='info';
  $('tutorial-action-note').textContent=step.mode==='select'?'Vurgulanan dosyalardan birini seç.':'Vurgulanan düğmeye basarak ilerle.';
  $('tutorial-next').textContent=step.mode==='select'?'Seçili dosyayla devam':lesson.n===7&&index===count-1?'Eğitimi tamamla':'Devam →';
- if(changed){target.scrollIntoView({block:'center',behavior:'instant'});const c=$('tutorial-coach');c.style.left='12px';c.style.top='12px';if(step.mode==='action')target.focus?.({preventScroll:true});else if(step.mode==='select')target.querySelector('button:not([disabled])')?.focus?.({preventScroll:true});else $('tutorial-next').focus?.({preventScroll:true})}
+ if(changed){target.scrollIntoView({block:'center',behavior:'instant'});const c=$('tutorial-coach');c.style.left='12px';c.style.top='12px';if(['action','open','close'].includes(step.mode))target.focus?.({preventScroll:true});else if(step.mode==='select')target.querySelector('button:not([disabled])')?.focus?.({preventScroll:true});else $('tutorial-next').focus?.({preventScroll:true})}
  t17Layout();t17Schedule();
 }
 
@@ -3227,7 +3295,7 @@ function t16Render(){
  const o=$('office');o.setAttribute('data-tutorial',String(lesson.n));o.setAttribute('data-tutorial-stats',String(lesson.stats.length));o.style.setProperty('--t16-count',String(lesson.stats.length));o.style.setProperty('--t16-nav',String(Math.max(1,lesson.nav.length)));
  for(const x of T16_STATS)$('ux-'+x+'-stat').classList.toggle('tutorial-conceal',!lesson.stats.includes(x));for(const x of T16_NAV)$(x).classList.toggle('tutorial-conceal',!lesson.nav.includes(x));$('tutorial-nav-sentinel').hidden=lesson.nav.length===0;
  const key=state.year+':'+state.stage+':'+state.phase,t=state.tutorial16,list=t17Steps(state);
- if(t.key!==key){t.key=key;t.sub=0;persist()}
+ if(t.key!==key||((t.schema||0)<172&&lesson.n>=4)){t.key=key;t.sub=0;t.schema=172;persist()}
  const index=Math.max(0,Number(t.sub)||0);
  if(index>=list.length){if(lesson.n===7){t16Finish();toast('Öğretici tamamlandı. Başkanlık masası senin.');return}t17Hide();$('tutorial-mini-label').textContent='ÖĞRETİCİ '+lesson.n+'/7 · Kararını ver';$('tutorial-mini').hidden=false;return}
  t17Show(lesson,list[index],index,list.length,key);
@@ -3236,11 +3304,24 @@ function t16Setup(){
  const skip=()=>{t16Finish();toast('Öğretici kapatıldı. Tüm göstergeler açık.')};$('tutorial-skip').onclick=skip;$('tutorial-mini-skip').onclick=skip;
  $('tutorial-next').onclick=()=>t17Advance();$('tutorial-back').onclick=()=>t17Advance(-1);$('tutorial-review').onclick=()=>{if(state?.tutorial16){state.tutorial16.sub=0;persist();t16Render()}};
  $('tutorial-replay').onclick=()=>{if(scene==='office'&&t16Lesson(state)){state.tutorial16={active:true};persist();closeMenuDialog(false);t16Render()}else{$('tutorial-replay-note').textContent='Öğretici bir sonraki yeni kariyerde otomatik açılacak.'}};
- document.addEventListener('click',e=>{if($('tutorial-layer').hidden||!t17Current||!t17Target)return;const button=e.target.closest?.('button');if(button&&(t17Current.mode==='select'||t17Current.mode==='open')&&(t17Target.contains(button)||e.composedPath?.().includes(t17Target)))t17Advance()});
- document.addEventListener('keydown',e=>{if($('tutorial-layer').hidden||!t17Current)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();skip();return}if(e.key.toLowerCase()==='o'||e.key.toLowerCase()==='r'){e.preventDefault();e.stopImmediatePropagation();return}if(e.key!=='Tab')return;
+ document.addEventListener('click',e=>{
+  if($('tutorial-layer').hidden||!t17Current||!t17Target)return;
+  const button=e.target.closest?.('button'),step=t17Current,t=state?.tutorial16;
+  if(!button||!t?.active||!['select','open','close'].includes(step.mode)||!(t17Target.contains(button)||e.composedPath?.().includes(t17Target)))return;
+  const key=t.key,sub=t.sub;
+  // Capture before the real click handler, advance only after that handler has opened/closed the panel.
+  setTimeout(()=>{if(state?.tutorial16!==t||!t.active||t.key!==key||t.sub!==sub)return;
+   const next=t17Steps(state)[sub+1];
+   if(step.mode==='open'&&next?.view&&$(T172_VIEWS[next.view]).hidden)return;
+   if(step.mode==='close'&&step.view&&!$(T172_VIEWS[step.view]).hidden)return;
+   if(step.auditOpen&&!state.audit)return;
+   t17Advance()
+  },0)
+ },true);
+ document.addEventListener('keydown',e=>{if($('tutorial-layer').hidden||!t17Current)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();skip();return}if(e.key.toLowerCase()==='o'||e.key.toLowerCase()==='r'){e.preventDefault();e.stopImmediatePropagation();return}if(e.key!=='Tab')return;e.stopImmediatePropagation();
  const nodes=[...$('tutorial-coach').querySelectorAll('button:not([hidden]):not([disabled])')];if(t17Current.mode!=='info'&&t17Target){if(t17Target.matches('button:not([disabled])'))nodes.unshift(t17Target);else nodes.unshift(...t17Target.querySelectorAll('button:not([disabled])'))}const live=nodes.filter(x=>x.getClientRects().length);if(!live.length)return;e.preventDefault();const i=live.indexOf(document.activeElement);live[(i+(e.shiftKey?-1:1)+live.length)%live.length].focus({preventScroll:true})},true);
- window.addEventListener('resize',t17Schedule,{passive:true});window.addEventListener('scroll',t17Schedule,{passive:true});window.visualViewport?.addEventListener('resize',t17Schedule,{passive:true});
- if(typeof MutationObserver!=='undefined'){const obs=new MutationObserver(()=>{const open=t17AnyModal();if(open===t17ModalState)return;t17ModalState=open;if(state?.tutorial16?.active&&scene==='office'){if(open){t17Hide();$('tutorial-mini').hidden=true}else t16Render()}});for(const id of ['menu-modal','ux-drawer','legacy-modal','sports-modal','news-modal'])obs.observe($(id),{attributes:true,attributeFilter:['hidden']})}
+ window.addEventListener('resize',t17Schedule,{passive:true});window.addEventListener('scroll',t17Schedule,{passive:true});document.addEventListener('scroll',t17Schedule,{passive:true,capture:true});window.visualViewport?.addEventListener('resize',t17Schedule,{passive:true});
+ if(typeof MutationObserver!=='undefined'){const obs=new MutationObserver(()=>{if(state?.tutorial16?.active&&scene==='office')t16Render()});for(const id of ['menu-modal','ux-drawer','legacy-modal','sports-modal','news-modal'])obs.observe($(id),{attributes:true,attributeFilter:['hidden']})}
 }
 
 setupUX();t16Setup();$('estate-open').onclick=openEstate;$('legacy-open').onclick=openLegacy;$('political-open').onclick=openLegacy;$('legacy-close').onclick=closeLegacy;$('legacy-done').onclick=closeLegacy;$('legacy-modal').onclick=e=>{if(e.target===$('legacy-modal'))closeLegacy()};$('squad-open').onclick=()=>openSport('squad');$('league-open').onclick=()=>openSport('league');$('sports-close').onclick=closeSport;$('sport-squad').onclick=()=>renderSportModal('squad');$('sport-league').onclick=()=>renderSportModal('league');$('sports-modal').onclick=e=>{if(e.target===$('sports-modal'))closeSport()};$('news-open').onclick=openNews;$('news-ticker-open').onclick=openNews;$('news-side').onclick=openNews;$('news-close').onclick=closeNews;$('news-modal').onclick=e=>{if(e.target===$('news-modal'))closeNews()};$('stats-toggle').onclick=()=>{const open=$('stats').classList.toggle('expanded');$('stats-toggle').textContent=open?'Göstergeleri daralt ▴':'Tüm kulüp göstergeleri ▾';$('stats-toggle').setAttribute('aria-expanded',String(open))};$('start').onclick=()=>begin();$('resume').onclick=()=>t16Resume(false);$('again').onclick=()=>{state=t16Start(fresh());syncRosterStats(state);locked=false;sound('paper');persist();render()};$('end-home').onclick=()=>{state=null;setScene('landing')};$('home').onclick=()=>{if(locked)return;persist();state=null;setScene('landing')};$('approve').onclick=()=>stamp(true);$('reject').onclick=()=>stamp(false);$('audit-btn').onclick=()=>{if(locked||!state)return;state.audit=!state.audit;sound('paper');persist();renderDocs()};$('sound').onclick=()=>{if(audioVolume===0){audioVolume=100;muted=false;storePreferences()}else muted=!muted;try{localStorage.setItem('necati-azizin-sound',muted?'off':'on')}catch{}updateSound();if(!muted)sound('paper')};
