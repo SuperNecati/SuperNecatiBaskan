@@ -199,7 +199,7 @@ body[data-scene="landing"] .toolbar button{background:#101719c9;border:1px solid
 .menu-action:active{transform:translateY(2px)!important}
 #resume{order:-1}
 .save-summary{order:0;font-family:var(--type);color:#c1ad76;font-size:11px;padding:0 3px 4px}
-#tutorial-entry{order:0}#start{order:1}#help-open{order:2}#settings-open{order:3}
+#start{order:1}#help-open{order:2}#settings-open{order:3}
 .menu-action.menu-small{min-height:45px;font-size:15px!important;padding:10px 16px!important;letter-spacing:.08em!important}
 .menu-small:after{font-size:14px}
 .landing .portrait-legacy{display:none}
@@ -1489,8 +1489,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="menu-actions">
       <button class="menu-action primary" id="resume" hidden>KARİYERE DEVAM ET</button>
       <div class="save-summary" id="save-summary" hidden></div>
-      <button class="menu-action primary" id="tutorial-entry">ÖĞRETİCİ İLE BAŞLA</button>
-      <button class="menu-action secondary" id="start">YENİ KARİYER</button>
+      <button class="menu-action primary" id="start">YENİ KARİYER</button>
       <button class="menu-action secondary menu-small" id="help-open">NASIL OYNANIR?</button>
       <button class="menu-action secondary menu-small" id="settings-open">AYARLAR</button>
     </div>
@@ -1540,7 +1539,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="guide-tip"><strong>Başkanın notu</strong><p>Tek bir göstergeye odaklanma. İlk etkisi olumlu görünen bir karar, sonraki sezon beklenmedik bir fatura çıkarabilir. Bazı sonuçları ancak yaşayarak öğreneceksin.</p></div>
       <div class="help-keys"><span><kbd>O</kbd> Seçili işlemi uygula (yeşil düğme)</span><span><kbd>R</kbd> ELE (kırmızı düğme)</span><span><kbd>Esc</kbd> Pencereyi kapat</span><span>Telefon: düğmelere dokun</span></div>
       <p class="guide-save">Kariyerin bu tarayıcıda otomatik kaydedilir. Menüden kaldığın yerden devam edebilirsin.</p>
-      <button id="tutorial-replay" type="button">Öğreticiyi yeniden aç</button><p id="tutorial-replay-note">İlk aşamalarda açıklamalar yeniden görünür; daha sonraki kariyerlerde yeni başlangıç için etkinleşir.</p><div class="menu-dialog-footer"><button class="primary" id="help-done">ANLAŞILDI</button></div>
+      <button id="tutorial-replay" type="button">Öğreticiyi yeniden aç</button><p id="tutorial-replay-note">İlk aşamalardaki yönlendirmeleri yeniden gösterir. Yeni kariyerlerde öğretici zaten otomatik açılır.</p><div class="menu-dialog-footer"><button class="primary" id="help-done">ANLAŞILDI</button></div>
     </section>
     <section id="confirm-pane" hidden>
       <p>Yeni kariyer başlatırsanız mevcut başkanlık kaydınız silinecek. Devam etmek istiyor musunuz?</p>
@@ -2339,9 +2338,7 @@ function closeMenuDialog(restoreFocus=true){
 function menuSaveStatus(){
  const saved=readSave();
  $('resume').hidden=!saved;$('save-summary').hidden=!saved;
- $('tutorial-entry').className='menu-action '+(saved?'secondary':'primary');
- $('tutorial-entry').textContent=saved&&t16Lesson(saved)?'ÖĞRETİCİYLE DEVAM ET':'ÖĞRETİCİ İLE BAŞLA';
- $('start').hidden=!saved;$('start').className='menu-action secondary';
+ $('start').hidden=false;$('start').className='menu-action '+(saved?'secondary':'primary');
  if(saved)$('save-summary').textContent=(saved.year?saved.year+'. SEZON':'SEÇİM KAMPANYASI')+'  ·  KONGRE %'+round(saved.support);
 }
 function setupMenu(){
@@ -2933,8 +2930,8 @@ relegation:['SPORTİF ÇÖKÜŞ','Küme düşme tehlikesi!','İki sezon üst üs
 incomplete:['KONGRE KARARI','Kariyer sona erdi.','Başkanlık döneminiz sona erdi.']
 }[reason];$('end-caption').textContent=text[0];$('end-title').textContent=text[1];$('end-copy').textContent=text[2];$('end-stats').replaceChildren(reportStat('Tamamlanan sezon',s.history.length+'/10'),reportStat('Şampiyonluk',s.championships),reportStat('Kongre desteği',round(s.support)+'%'),reportStat('Kadro değeri',money(s.market)),reportStat('Yaş ortalaması',s.age.toFixed(1)),reportStat('Toplam borç',money(s.debt)));$('qa-result-details').open=false;const goals=legacyGoals(s),endBox=$('legacy-end'),votes=s.elections||[];endBox.hidden=false;const optional=make('details','mandate-optional');optional.append(make('summary','','Yönetim mirası · '+goals.filter(g=>g.done).length+'/7'),...goals.map(legacyRow));endBox.replaceChildren(make('h3','','Kongre sonuçları · '+votes.filter(e=>e.won&&e.kind!=='emergency').length+'/5'),...votes.map(electionRow),politicalDetail(s),optional);sound(reason==='leader'?'win':'fail')}
 function render(){if(state.stage==='end'){t16Clear();showEnd();return}if(scene!=='office')setScene('office');sidebars();renderForecast();renderUX();renderNews();if(['report','election'].includes(state.stage)){document.getElementById('v14-context').hidden=true;showReport()}else renderDocs();t16Render()}
-function startCareer(tutorial=t16Preference){uxReceipt=null;state=t16Start(fresh(),tutorial);syncRosterStats(state);locked=false;sound('paper');persist();render()}
-function begin(tutorial=t16Preference){t16PendingStart=tutorial;if(readSave()){openMenuDialog('confirm');return}startCareer(tutorial)}
+function startCareer(tutorial=true){uxReceipt=null;state=t16Start(fresh(),tutorial);syncRosterStats(state);locked=false;sound('paper');persist();render()}
+function begin(tutorial=true){t16PendingStart=tutorial;if(readSave()){openMenuDialog('confirm');return}startCareer(tutorial)}
 // V14: agenda-aware speeches, consequential first half and contextual files.
 function speechRangeText(s,d){
  const a=supportEstimate(s,d);
@@ -3128,15 +3125,12 @@ function careerAtmosphere(s,beat,tribune){
 }
 
 /* V16 — a decision-driven, optional tutorial; actual decisions are never scripted. */
-const T16_KEY='necati-tutorial-v16';
-let t16Preference=true,t16LastKey='',t16PendingStart=true;
-try{t16Preference=localStorage.getItem(T16_KEY)!=='off'}catch{}
+let t16PendingStart=true;
 const T16_STATS=['support','vote','rank','cash','debt'];
 const T16_NAV=['legacy-open','ux-club','squad-open','league-open','ux-politics','ux-news'];
-function t16SetPreference(on){t16Preference=on;try{localStorage.setItem(T16_KEY,on?'on':'off')}catch{}}
-function t16Start(s,active=t16Preference){s.tutorial16={active:!!active};return s}
-// Never replace an existing early career when the player chooses the guided entry.
-function t16Resume(force=false){const saved=readSave();if(!saved)return;state=saved;if(t16Lesson(state)&&(force||state.tutorial16===undefined)){state.tutorial16={active:true};if(force)t16SetPreference(true);persist()}locked=false;sound('paper');render()}
+function t16Start(s,active=true){s.tutorial16={active:!!active};return s}
+// Existing careers resume at their saved phase; only previously unguided early saves are migrated.
+function t16Resume(force=false){const saved=readSave();if(!saved)return;state=saved;if(t16Lesson(state)&&(force||state.tutorial16===undefined||(!state.tutorial16.active&&!state.tutorial16.key))){state.tutorial16={active:true};persist()}locked=false;sound('paper');render()}
 function t16Lesson(s){
  if(!s)return null;
  const base={stats:['support'],nav:[]};
@@ -3222,11 +3216,11 @@ function t17Show(lesson,step,index,count,key){
 }
 
 function t16Clear(){
- t16LastKey='';const o=$('office');o.removeAttribute('data-tutorial');o.removeAttribute('data-tutorial-stats');
+ const o=$('office');o.removeAttribute('data-tutorial');o.removeAttribute('data-tutorial-stats');
  for(const x of T16_STATS)$('ux-'+x+'-stat').classList.remove('tutorial-conceal');for(const x of T16_NAV)$(x).classList.remove('tutorial-conceal');
  t17Hide();$('tutorial-mini').hidden=true;$('tutorial-nav-sentinel').hidden=false;
 }
-function t16Finish(mark=true){if(state?.tutorial16){state.tutorial16.active=false;persist()}if(mark)t16SetPreference(false);t16Clear()}
+function t16Finish(){if(state?.tutorial16){state.tutorial16.active=false;persist()}t16Clear()}
 function t16Render(){
  const lesson=state?.tutorial16?.active?t16Lesson(state):null;
  if(!lesson){if(state?.tutorial16?.active&&scene==='office')t16Finish();else t16Clear();return}
@@ -3239,10 +3233,9 @@ function t16Render(){
  t17Show(lesson,list[index],index,list.length,key);
 }
 function t16Setup(){
- $('tutorial-entry').onclick=()=>{const saved=readSave();if(saved&&t16Lesson(saved)){t16Resume(true);return}t16SetPreference(true);begin(true)};
  const skip=()=>{t16Finish();toast('Öğretici kapatıldı. Tüm göstergeler açık.')};$('tutorial-skip').onclick=skip;$('tutorial-mini-skip').onclick=skip;
  $('tutorial-next').onclick=()=>t17Advance();$('tutorial-back').onclick=()=>t17Advance(-1);$('tutorial-review').onclick=()=>{if(state?.tutorial16){state.tutorial16.sub=0;persist();t16Render()}};
- $('tutorial-replay').onclick=()=>{t16SetPreference(true);if(scene==='office'&&t16Lesson(state)){state.tutorial16={active:true};persist();closeMenuDialog(false);t16Render()}else{$('tutorial-replay-note').textContent='Öğretici bir sonraki yeni kariyerde otomatik açılacak.'}};
+ $('tutorial-replay').onclick=()=>{if(scene==='office'&&t16Lesson(state)){state.tutorial16={active:true};persist();closeMenuDialog(false);t16Render()}else{$('tutorial-replay-note').textContent='Öğretici bir sonraki yeni kariyerde otomatik açılacak.'}};
  document.addEventListener('click',e=>{if($('tutorial-layer').hidden||!t17Current||!t17Target)return;const button=e.target.closest?.('button');if(button&&(t17Current.mode==='select'||t17Current.mode==='open')&&(t17Target.contains(button)||e.composedPath?.().includes(t17Target)))t17Advance()});
  document.addEventListener('keydown',e=>{if($('tutorial-layer').hidden||!t17Current)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();skip();return}if(e.key.toLowerCase()==='o'||e.key.toLowerCase()==='r'){e.preventDefault();e.stopImmediatePropagation();return}if(e.key!=='Tab')return;
  const nodes=[...$('tutorial-coach').querySelectorAll('button:not([hidden]):not([disabled])')];if(t17Current.mode!=='info'&&t17Target){if(t17Target.matches('button:not([disabled])'))nodes.unshift(t17Target);else nodes.unshift(...t17Target.querySelectorAll('button:not([disabled])'))}const live=nodes.filter(x=>x.getClientRects().length);if(!live.length)return;e.preventDefault();const i=live.indexOf(document.activeElement);live[(i+(e.shiftKey?-1:1)+live.length)%live.length].focus({preventScroll:true})},true);
