@@ -1245,7 +1245,13 @@ body[data-career-risk="critical"] #office .v14-context{border-left-color:#e09177
 #tutorial-coach button:focus-visible,#tutorial-replay:focus-visible{outline:2px solid #fff2c4;outline-offset:3px}
 #office[data-tutorial] .ux-hud{grid-template-columns:repeat(var(--t16-count,2),minmax(0,1fr))}
 #office[data-tutorial] .ux-hud .ux-stat{grid-column:auto;grid-row:auto}
-@media(min-width:901px){#office[data-tutorial-stats="1"] .ux-hud{max-width:440px}#office[data-tutorial-stats="2"] .ux-hud{max-width:760px}}
+@media(min-width:901px){
+ #office[data-tutorial="1"],#office[data-tutorial="2"]{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,2fr);gap:10px 12px;align-items:start}
+ #office[data-tutorial="1"]>*,#office[data-tutorial="2"]>*{grid-column:1/-1}
+ #office[data-tutorial="1"] .ux-hud,#office[data-tutorial="2"] .ux-hud{grid-column:1;align-self:stretch;max-width:none;position:static}
+ #office[data-tutorial="1"] #tutorial-coach,#office[data-tutorial="2"] #tutorial-coach{grid-column:2;align-self:stretch;margin:0}
+ #office[data-tutorial-stats="2"] .ux-hud{max-width:760px}
+}
 #office[data-tutorial] .ux-nav{grid-template-columns:repeat(var(--t16-nav,1),minmax(0,1fr));margin-bottom:8px}
 #office[data-tutorial] .tutorial-conceal{display:none!important}
 #office[data-tutorial] #ux-onboarding{display:none!important}
@@ -3131,7 +3137,7 @@ function t16Lesson(s){
  if(!s)return null;
  const base={stats:['support'],nav:[]};
  if(s.stage==='campaign'){
-  if(s.phase===0)return {...base,n:1,title:'İlk kararını ver',copy:'Dosyalardan birini seç ve içeriğini oku. VAAT ET seçtiğin sözü kaydeder. ELE ise yalnızca o seçeneği listeden çıkarır.',target:'tabs',label:'Dosyaları göster',highlight:['tabs','approve']};
+  if(s.phase===0)return {...base,n:1,title:'İlk kararını ver',copy:'Dosyalardan birini seç ve içeriğini oku. VAAT ET sözü kaydeder, ELE yalnızca seçeneği listeden çıkarır. İlk hedefin kongrede %50 oy.',target:'tabs',label:'Dosyaları göster',highlight:['tabs','approve']};
   return {...base,n:2,title:s.phase===1?'Kongre desteğini takip et':'Vaatlerin kayıt altında',copy:s.phase===1?'İlk kararından sonra üstteki kongre desteği değişti. Üç kampanya kararında %50 eşiğine ulaşmaya çalış. Her vaadin ilk etkisini dosyasında görebilirsin.':'Son vaadini seç. Vaatlerin bir vadesi var; başkanlık boyunca vaat defterinden takip edebilirsin.',target:s.phase===1?'ux-support-stat':'ux-impact',label:s.phase===1?'Desteği göster':'İlk etkileri göster',highlight:[s.phase===1?'ux-support-stat':'ux-impact']};
  }
  if(s.stage==='election'&&s.report?.initial)return {n:3,title:'Sandık açıldı',copy:'Seçim sonucu gerçek oy oranındır. En az %50 ile başkanlık başlar. Tutanaktaki sonucu incele, sonra başkanlık odasına geç.',target:'report',label:'Tutanağı göster',highlight:['ux-vote-stat','report'],stats:['support','vote'],nav:['legacy-open']};
@@ -3164,7 +3170,7 @@ function t16Render(){
  Array.from($('tutorial-progress').children).forEach((el,i)=>el.classList.toggle('reached',i<lesson.n));
  $('tutorial-title').textContent=lesson.title;$('tutorial-copy').textContent=lesson.copy;$('tutorial-focus').textContent=lesson.label;$('tutorial-coach').hidden=false;
  const lessonKey=state.year+':'+state.stage+':'+state.phase;const newLesson=t16LastKey!==lessonKey;t16LastKey=lessonKey;
- if(newLesson&&matchMedia('(max-width:900px)').matches)window.scrollTo(0,0);
+ if(newLesson)window.scrollTo(0,0);
  $('tutorial-focus').onclick=()=>{const t=$(lesson.target);if(!t)return;t.scrollIntoView({block:'center',behavior:motionOn&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});let f=t.matches('button')?t:t.querySelector('button:not([disabled])');if(f)f.focus({preventScroll:true});};
 }
 function t16Setup(){
