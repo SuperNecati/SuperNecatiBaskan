@@ -3562,6 +3562,7 @@ function v18RenderCompare(s,docs){
   }
  }
  primary.replaceChildren();extra.replaceChildren();
+ if(includeLater){const tr=make('tr','v183-later-heading'),th=make('th','','DİĞER İLK ETKİLER');th.setAttribute('colspan','3');tr.append(th);extra.append(tr)}
  const support=pair.map(d=>projectedSupport(s,d)),label=(d,n)=>s.stage==='campaign'?supportHint(n):MEDIA_IDS.includes(d.id)?speechRangeText(s,d):uxSigned(n)+' puan';
  v181CompareRow(primary,'Kongre',label(pair[0],support[0]),label(pair[1],support[1]),deltaTone(support[0]),deltaTone(support[1]));
  for(const [k,name] of [['cash','Nakit'],['debt','Borç']]){
