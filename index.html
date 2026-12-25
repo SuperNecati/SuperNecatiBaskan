@@ -1319,6 +1319,13 @@ body[data-spotlight=on] #legacy-modal .legacy-dialog,body[data-spotlight=on] #ne
 #v181-compare-table td.delta-negative,.v18-journal-chip.delta-negative{color:#ffaaa0}
 #v181-compare-table td.delta-neutral{color:#bdc7ba}
 #v181-compare-table .v181-bloc td{font-size:12px;font-weight:550;vertical-align:top;color:#d4d7c6}
+#office .v14-context.cause-chapter{border-left-color:#d6b66e}
+#office .v14-context.cause-direct{border-left-color:#db9881}
+#office .v14-context.cause-agenda{border-left-color:#8fae9c}
+#v184-pending{margin-top:8px;border-top:1px solid #596654;padding-top:7px;color:#eddfbd}
+#v184-pending summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12px;line-height:1.35;font-weight:700}
+#v184-pending .v184-pending-row{padding:7px 0;border-top:1px solid #49594d;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+#v184-pending .v184-pending-row strong{display:block;color:#e5c989;margin-bottom:3px}
 #v181-compare-table .v183-later-heading th{background:#3a3b2b;color:#f1d8a1;font-size:12px;padding:8px;letter-spacing:.025em}
 #v181-compare-later[hidden],#v183-obligations[hidden]{display:none!important}
 #v181-compare-later td.v183-shortfall{color:#ffb6a4}
@@ -2756,7 +2763,7 @@ function renderForecast(){
  v183RenderObligations(s,f);
  const band=ended?null:rankRange(s),last=s.history.at(-1),rank=ended?last.rank:sp.rank,debtNext=ended?s.debt:s.debt+Math.max(0,f.closing<0?Math.ceil(-f.closing+8):0);
  $('forecast-grid').replaceChildren(forecastCell(ended?'Son lig sırası':'Lig senaryosu',ended?rank+'. /18':band[0]+'–'+band[1]+'. /18'),forecastCell('Sandık aralığı',voteBand(e.vote)),forecastCell(ended?'Güncel kasa':'Sezon sonu kasa',ended?money(s.cash):money(f.closing),ended?null:f.closing-s.cash),forecastCell(ended?'Güncel borç':'Tahmini borç',money(debtNext),ended?null:debtNext-s.debt,'debt'));
- $('forecast-note').textContent=ended?'Son lig sonucu ve güncel kongre hesabı.':'Kesin sonuç değil: form, rakipler ve sandık hareketi sonucu değiştirebilir.';
+ $('forecast-note').textContent=ended?'Son lig sonucu ve güncel kongre hesabı.':'Kesin sonuç değil: form, rakipler ve sandık hareketi sonucu değiştirebilir.'+(v184Pending(s).some(x=>x.due===s.year&&!x.next)?' Bu sezonun bekleyen karar etkileri takvimde ayrıca gösterilir.':'');
  const warnings=[];
  
  if(!ended&&band[1]>=17)warnings.push('Küme düşme sınırı: iki sezon üst üste tehlikeli.');
@@ -2883,7 +2890,7 @@ function groupClubMetrics(){
 function sidebars(){const s=state;renderChapter(s);politicalPanel(s);renderLegacy(s);renderDecision(s);$('support').textContent=round(s.support)+'%';$('hp').style.width=s.support+'%';$('hp').className='fill '+(s.support<35?'meter-low':s.support<55?'meter-mid':'meter-high');setMeter('hp','Kongre desteği',s.support);$('date-label').textContent=s.year?'YÖNETİM DÖNEMİ':'SEÇİM KAMPANYASI';$('year-label').textContent=s.year?s.year+'. SEZON':'KONGRE';$('vote-clock').textContent=s.year?(s.year===10?'Final kongresi: bu sezon':'Sonraki seçim: '+Math.min(9,Math.ceil(s.year/3)*3)+'. sezon'):'Kongre oylaması yaklaşıyor';$('stats').replaceChildren(metric('Kasa',money(s.cash),s.cash<0?'neg':''),metric('Borç',money(s.debt),s.debt>230?'neg':''),metric('Kadro değeri',money(s.market)),metric('Yaş ort.',s.age.toFixed(1)),metric('Maaş/yıl',money(s.wage)),metric('Sakatlık riski',round(s.injuryRisk)+'%',s.injuryRisk>65?'neg':''),metric('Sağlık ekibi',round(s.medical)+'/100',s.medical<30?'neg':''),metric('Teknik istikrar',round(s.continuity)+'/100',s.continuity<30?'neg':''),metric('Yüksek faizli',money(s.highDebt),s.highDebt>75?'neg':''),metric('Temlikli gelir',money(s.receivables.reduce((a,x)=>a+x.amount,0))),metric('Satılan taşınmaz',(pol(s).assetsSold||0)+'/2'),metric('Kadro gücü',round(s.strength)+'/100'),metric('Taraftar',round(s.fans)+'%'),metric('Delege güveni',round(s.credibility)+'%',s.credibility<30?'neg':''),metric('Camia huzuru',round(s.harmony)+'%',s.harmony<35?'neg':''),metric('Muhalefet',round(opposition(s).power)+'%',opposition(s).power>=60?'neg':''),metric('Şampiyonluk',String(s.championships)));groupClubMetrics();v18RenderTrend(s);$('stadium-info').textContent=STADIUM[s.stadium];const board=$('board-list');board.replaceChildren();for(const b of s.board){const row=make('div','boardmember'+(b.removed?' out':''));const head=make('div','boardmember-top');head.append(make('span','',NAMES[b.key]),make('strong','',b.removed?'DIŞARIDA':'Nüfuz %'+round(b.power)));row.append(head,make('small','roletext',BOARD_ROLES[b.key]),make('small','roletext','Adaylık gücü %'+candidateThreat(s,b.key)));if(!b.removed){const track=make('div','boardmember-track'),bar=make('i',b.power>=60?'danger':'');bar.style.width=b.power+'%';track.append(bar);row.append(track)}board.append(row)}$('board-news').textContent=s.boardNews||'Nüfuz yükseldikçe adaylık tehlikesi artar.';v18RenderJournal(s);const promises=$('promises');promises.replaceChildren();if(!s.promises.length)promises.append(make('div','hint','Henüz vaat verilmedi.'));else for(const p of s.promises.slice().reverse()){const e=make('div','promise '+p.status);const sign=p.status==='kept'?'✓':p.status==='broken'?'✕':'·';e.append(make('b','',sign),make('span','',p.text+' · '+p.due+'. sezon'+(p.status==='broken'?' (tutulmadı)':p.status==='kept'?' (tutuldu)':'')));promises.append(e)}const hist=$('history');hist.replaceChildren();if(!s.history.length)hist.append(make('div','hint','Henüz sezon oynanmadı.'));else for(const h of s.history.slice().reverse()){const row=make('div','history-item');row.append(make('strong','',h.year+'. sezon · '+h.rank+'. sıra'),make('span','',h.points+' puan · Borç '+money(h.debt)));hist.append(row)}}
 function phaseTrack(){
  const s=state,p=$('phases'),campaign=s.stage==='campaign'||(s.stage==='election'&&s.report?.initial),order=campaign?[0,1,2]:seasonOrder(s),n=order.length;
- let done=campaign?(s.stage==='election'?3:s.phase):s.stage==='briefing'?(s.phase===0?0:Math.max(0,order.indexOf(s.phase))):s.stage==='season'?Math.max(0,order.indexOf(s.phase)):s.stage==='incident'?Math.max(0,order.indexOf(v14(s).early??(pol(s).event==='derby14'?7:s.phase))):n;
+ let done=campaign?(s.stage==='election'?3:s.phase):s.stage==='briefing'?(s.phase===0?0:Math.max(0,order.indexOf(s.phase))):s.stage==='season'?Math.max(0,order.indexOf(s.phase)):s.stage==='incident'?(pol(s).event==='coup15'?n:Math.max(0,order.indexOf(v14(s).early??(pol(s).event==='derby14'?7:s.phase)))):n;
  const head=make('div','v18-progress-head'),track=make('div','v18-progress-track');head.append(make('span','',campaign?'Seçim kampanyası':'Sezonun ana dosyaları'),make('b','',done+' / '+n+' tamamlandı'));track.setAttribute('role','progressbar');track.setAttribute('aria-label',campaign?'Kampanya ilerlemesi':'Sezon dosyaları ilerlemesi');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(n));track.setAttribute('aria-valuenow',String(done));
  for(let i=0;i<n;i++){const node=make('i',i<done?'done':i===done?'current':'');node.title=campaign?'Vaat '+(i+1):phases[order[i]];track.append(node)}
  p.replaceChildren(head,track);
@@ -2988,7 +2995,8 @@ function rememberReceipt(s,d,yes){
 function renderReceipt(s){
  const x=s.lastDecision,has=!!x,r=uxReceipt?.x===x?uxReceipt:null,box=$('decision-feedback');
  const contract=v183SeasonOpen(s)&&s.sponsor&&x?.title===s.sponsor.n+' · Sponsorluk'?v183SponsorFacts(s,s.sponsor):null;
- const detail=contract?'Dönem sonu vaadi: '+money(contract.promised)+' · Tahmini tahsilat: '+money(contract.expected):r?.detail||'';
+ const pending=x&&v184Pending(s).filter(f=>f.source===x.title&&f.due===x.year+(f.next?1:0)).at(-1);
+ const detail=contract?'Dönem sonu vaadi: '+money(contract.promised)+' · Tahmini tahsilat: '+money(contract.expected):pending?'Bekleyen etki: '+v184FollowDue(s,pending)+' · '+v184FollowValues(pending):r?.detail||'';
  $('ux-receipt-tag').textContent=r?.label||(contract?'SPONSORLUK KARARI':'SON KARAR');$('ux-receipt-detail').hidden=!detail;$('ux-receipt-detail').textContent=detail;
  box.classList.toggle('ux-major',!!r?.major);box.classList.toggle('ux-fresh',!!r&&has);
  const inline=$('ux-inline-result');inline.hidden=!has;
@@ -3024,9 +3032,9 @@ function renderDocs(){
  const s=state,docs=options(s),speech=s.stage==='campaign'||s.stage==='briefing'||s.stage==='press'||(s.stage==='season'&&s.phase===7);
  $('documents').hidden=false;$('report').hidden=true;
  document.querySelector?.('.desk')?.setAttribute('data-mode',speech?'speech':s.stage==='incident'?'incident':s.stage==='rival'?'rival':'decision');
- $('folder-label').textContent=speech?'KÜRSÜDEKİ MESAJLAR':s.stage==='incident'?'ACİL GÜNDEM':s.stage==='rival'?'PAZARLIK MASASI':'GELEN EVRAKLAR';
- $('phase-name').textContent=s.stage==='campaign'?'SEÇİM KAMPANYASI':speech?'DEMEÇ · '+mediaWindow(s).toLocaleUpperCase('tr-TR'):s.stage==='incident'?(pol(s).event?.startsWith('era')?'DÖNÜM NOKTASI · ':'ACİL GÜNDEM · ')+(EVENTS.find(e=>e.id===pol(s).event)?.title||'Dosya').toLocaleUpperCase('tr-TR'):s.stage==='rival'?'RAKİP PAZARLIĞI · '+NAMES[pol(s).negotiation]:s.stage==='camia'?'CAMİA KRİZİ':s.stage==='board'?'YÖNETİM İÇİ İKTİDAR':phases[s.phase].toLocaleUpperCase('tr-TR');
- $('phase-number').textContent=s.stage==='campaign'?(s.phase+1)+' / 3 VAAT':speech?s.year+'. SEZON · KÜRSÜ':s.stage==='incident'?s.year+'. SEZON · ACİL':s.stage==='rival'?s.year+'. SEZON · PROTOKOL':s.stage==='camia'?s.year+'. SEZON · CAMİA':s.stage==='board'?s.year+'. SEZON · YÖNETİM':s.year+'. SEZON · DOSYA '+(seasonOrder(s).indexOf(s.phase)+1)+'/7';
+ $('folder-label').textContent=speech?'KÜRSÜDEKİ MESAJLAR':s.stage==='incident'?({chapter:'HİKÂYE GÜNDEMİ',match:'DEVRE ARASI',agenda:'KULÜP GÜNDEMİ',direct:'KARARIN YANKISI'}[v184IncidentKind(s)]||'ACİL GÜNDEM'):s.stage==='rival'?'PAZARLIK MASASI':'GELEN EVRAKLAR';
+ $('phase-name').textContent=s.stage==='campaign'?'SEÇİM KAMPANYASI':speech?'DEMEÇ · '+mediaWindow(s).toLocaleUpperCase('tr-TR'):s.stage==='incident'?({chapter:'DÖNÜM NOKTASI · ',match:'DEVRE ARASI · ',agenda:'KULÜP GÜNDEMİ · ',direct:'KARARIN YANKISI · '}[v184IncidentKind(s)]||'ACİL GÜNDEM · ')+(EVENTS.find(e=>e.id===pol(s).event)?.title||'Dosya').toLocaleUpperCase('tr-TR'):s.stage==='rival'?'RAKİP PAZARLIĞI · '+NAMES[pol(s).negotiation]:s.stage==='camia'?'CAMİA KRİZİ':s.stage==='board'?'YÖNETİM İÇİ İKTİDAR':phases[s.phase].toLocaleUpperCase('tr-TR');
+ $('phase-number').textContent=s.stage==='campaign'?(s.phase+1)+' / 3 VAAT':speech?s.year+'. SEZON · '+(s.stage==='season'?'DOSYA '+(seasonOrder(s).indexOf(s.phase)+1)+'/'+seasonOrder(s).length+' · KÜRSÜ':'KÜRSÜ'):s.stage==='incident'?s.year+'. SEZON · '+({chapter:'HİKÂYE',match:'DEVRE ARASI',agenda:'GÜNDEM',direct:'EK DOSYA'}[v184IncidentKind(s)]||'ACİL'):s.stage==='rival'?s.year+'. SEZON · PROTOKOL':s.stage==='camia'?s.year+'. SEZON · CAMİA':s.stage==='board'?s.year+'. SEZON · YÖNETİM':s.year+'. SEZON · DOSYA '+(seasonOrder(s).indexOf(s.phase)+1)+'/'+seasonOrder(s).length;
  if(!docs[s.selected]||s.rejected.includes(s.selected))s.selected=docs.findIndex((_,i)=>!s.rejected.includes(i));const d=docs[s.selected];renderV14Context(s,d,speech);const tabs=$('tabs');$('folder-count').textContent=(docs.length-s.rejected.length)+(speech?' mesaj seçeneği':' açık dosya');tabs.replaceChildren();for(let i=0;i<docs.length;i++){const b=make('button','file-tab'+(i===s.selected?' active':'')+(s.rejected.includes(i)?' rejected':''));b.append(make('span','ux-option-main',docs[i].title),make('small','ux-option-impact',s.rejected.includes(i)?'ELENDİ':optionImpact(s,docs[i])));b.title=docs[i].title;b.disabled=s.rejected.includes(i)||locked;b.setAttribute('aria-pressed',String(i===s.selected));b.onclick=()=>{if(locked)return;s.selected=i;s.audit=false;sound('paper');persist();renderDocs()};tabs.append(b)}$('doc-type').textContent=s.stage==='campaign'?'KONGRE KONUŞMASI':speech?'KAMUOYU AÇIKLAMASI':s.stage==='incident'?'KONGRE GİZLİ DOSYASI':s.stage==='rival'?'SİYASİ PAZARLIK':s.stage==='camia'?'CAMİA İLİŞKİLERİ DOSYASI':s.stage==='board'?'YÖNETİM KURULU TUTANAĞI':phases[s.phase].toLocaleUpperCase('tr-TR');$('doc-title').textContent=d.title;$('docno').textContent='N° '+(s.year||0)+'-'+(s.phase+1)+'-'+(s.selected+1);$('desc').textContent=d.desc;renderPaper(s,d);v18RenderCompare(s,docs);$('audit').hidden=!s.audit;$('audit').replaceChildren(make('strong','','EK İNCELEME RAPORU'),make('div','',d.audit));renderAuditProjection(s,d);$('audit-btn').textContent=s.audit?'▤ Ek raporu kapat':'▤ Ayrıntılı etki analizi';$('audit-btn').setAttribute('aria-expanded',String(s.audit));$('approve').textContent=s.stage==='campaign'?'VAAT ET':speech?'AÇIKLA':s.stage==='rival'?'KARAR VER':'ONAYLA';v18RejectArmed=false;v18RejectKey=v18DocKey(s)+':'+s.selected;$('v18-sign-title').textContent=d.title;$('reject').textContent=docs.length-s.rejected.length>1?'ELE':'SON DOSYAYI ELE';$('sign-label').classList.toggle('v18-last-warning',docs.length-s.rejected.length===1);$('sign-label').textContent=docs.length-s.rejected.length>1?'Ele: yalnızca bu seçeneği kaldırır.':'Son seçenek. Elersen otomatik işlem ve destek kaybı uygulanır.';$('approve').disabled=locked;$('reject').disabled=locked;$('audit-btn').disabled=locked;$('stamp-mark').hidden=true;if(s.stage==='press'||s.stage==='season'&&s.phase===7){const news=s.news.at(-1),reporter=news?.who||'sac';say(reporter,pressQuestion(s,news))}else say(d.person,d.say||'Başkanım, dosya hazır. Kararı siz vereceksiniz.');phaseTrack()}
 function stamp(yes){if(locked||v18CompareOpen||!state||!['campaign','briefing','season','press','camia','board','incident','rival'].includes(state.stage))return;if(!yes&&!v18RejectGuard(state))return;v18RejectArmed=false;locked=true;const index=state.selected,was=state.stage,d=options(state)[index],prior=state.lastDecision;$('approve').disabled=true;$('reject').disabled=true;$('audit-btn').disabled=true;for(const b of $('tabs').children)b.disabled=true;const mark=$('stamp-mark');mark.className='stamped'+(yes?'':' no');mark.textContent=yes?({'VAAT ET':'VAAT EDİLDİ','AÇIKLA':'AÇIKLANDI','KARAR VER':'KARAR VERİLDİ','ONAYLA':'ONAYLANDI'}[$('approve').textContent]||'ONAYLANDI'):'ELENDİ';mark.hidden=false;sound(yes&&isMajor(d)?'major':yes?'stamp':'reject');setTimeout(()=>{if(!state||scene!=='office'){locked=false;return}chooseDoc(state,index,yes);if(state.lastDecision!==prior)rememberReceipt(state,d,yes);locked=false;persist();if(state.stage!==was){if(state.stage==='incident'||state.stage==='rival')sound('incident');else if(state.stage==='election')sound('election');else if(state.stage==='report')sound('report')}render();if(scene==='office'&&state?.tutorial16?.active&&state.stage==='campaign'&&state.phase===1&&!$('tutorial-mini').hidden)$('tutorial-mini').scrollIntoView?.({block:'center',behavior:'instant'});else if(scene==='office'&&(!state?.tutorial16?.active||!$('tutorial-mini').hidden)&&matchMedia('(max-width:900px)').matches&&window.scrollY>350)$('ux-worktop').scrollIntoView?.({block:'start',behavior:motionOn&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'})},(!motionOn||matchMedia('(prefers-reduced-motion: reduce)').matches)?100:390)}
 function showEnd(){setScene('result');const s=state,reason=s.actualEnd;finalArt(reason);const text={
@@ -3076,19 +3084,56 @@ function derbyDocs(s){
  :doc('derby_bonus','hepgel','Galibiyet için gösterişli prim ilan et','Büyük maç galibiyetini prim ve reklamla kutla.',fields.concat([['Nakit','5 M€']]),'Yatırım çevresi mutlu olur; kaynak kullanımı artar.',{support:-2,cash:-5,pressPressure:2,fans:3},{politics:[6,7,-3],follow:{next:true,cash:-3,support:-1,text:'Derbi primi kalan ödemesi'}})
  ];
 }
+// V18.4: describe the actual trigger, not a fictional causal link to the latest signature.
+const V184_DIRECT={clinical15:['cutmed'],contracts15:['renewstars'],pledge15:['assignment','discount','highloan','network_roll'],access15:['move','stad_fin','stad_concession'],audit15:['pledge_hide']};
+function v184IncidentKind(s){
+ const id=pol(s).event||'';
+ if(id.startsWith('era'))return 'chapter';
+ if(id==='derby14')return 'match';
+ if(id==='coup15')return 'emergency';
+ if(V184_DIRECT[id])return 'direct';
+ if(['broadcast','academy','audit'].includes(id))return 'agenda';
+ return 'condition';
+}
+function v184IncidentContext(s){
+ const id=pol(s).event,e=EVENTS.find(x=>x.id===id),kind=v184IncidentKind(s),resume=' Normal gündem bu dosyadan sonra devam eder.';
+ if(kind==='chapter')return {tag:'HİKÂYE · DÖNÜM NOKTASI',title:e?.title||'Başkanlık dönemi',text:'Başkanlık döneminin kendi gündemi. Bu sahne tek bir önceki kararın sonucu değil.'+resume};
+ if(kind==='direct'){
+  const sourceYear=id==='audit15'?s.year-1:s.year,source=(s.choiceLog||[]).slice().reverse().find(x=>x.year===sourceYear&&V184_DIRECT[id].includes(x.id));
+  const evidence={
+   clinical15:'Sakatlık riski %'+round(s.injuryRisk)+' · sağlık ekibi '+round(s.medical)+'/100.',
+   contracts15:s.roster.filter(p=>p.age>=30&&p.contract>=2).length+' oyuncu 30 yaş veya üstü ve en az 2 yıllık kontrata sahip.',
+   pledge15:'İleri vadeli kesintiler '+money(s.receivables.reduce((a,b)=>a+b.amount,0))+'.',
+   access15:'Tesis durumu: '+STADIUM[s.stadium]+'.',
+   audit15:'Geçen sezonun temlik komisyonu gündeme döndü.'
+  }[id];
+  return {tag:'KARARIN YANKISI',title:e?.title||'Önceki kararın etkisi',text:(source?sourceYear+'. sezon · '+source.title+'. ':'Önceki ilgili dosya. ')+evidence+resume};
+ }
+ if(kind==='agenda')return {tag:'KULÜP GÜNDEMİ',title:e?.title||'Yeni teklif',text:({broadcast:'Kulübün yayın gelirleri için yeni bir teklif geldi.',academy:'Akademi ve transfer bütçesi aynı gündemde.',audit:'Kongre önceki dönem kayıtlarını inceliyor.'}[id]||'Yeni bir gündem maddesi.')+resume};
+ const evidence={
+  sponsor:s.sponsor?'İmzalı sponsor: '+s.sponsor.n+' · dönem sonu vaadi '+money(s.sponsor.rest)+' · tahmini tahsilat '+money(sponsorCollection(s,s.sponsor).paid)+'.':'Sponsor teminatı sorgulanıyor.',
+  medic:'Sakatlık riski %'+round(s.injuryRisk)+' · kadroda 34+ yaş: '+s.roster.filter(p=>p.age>=34).length+' oyuncu.',
+  credit:'Toplam borç '+money(s.debt)+' · yüksek faizli borç '+money(s.highDebt)+' · sözleşmeli kesinti '+money(s.receivables.reduce((a,b)=>a+b.amount,0))+'.',
+  stadium:'Tesis durumu: '+STADIUM[s.stadium]+'.',
+  leak:'Muhalefet gücü %'+round(opposition(s).power)+'.',
+  fans:'Taraftar desteği %'+round(s.fans)+' · camia huzuru %'+round(s.harmony)+'.',
+  press:'Güncel basın baskısı %'+round(s.pressPressure)+'.'
+ }[id];
+ return {tag:'GÜNCEL DURUM · TEPKİ',title:e?.title||'Acil gündem',text:(evidence||'Birden fazla karar ve güncel koşul gündemi etkiliyor.')+resume};
+}
 function v14ContextText(s,d,speech){
  if(s.stage==='campaign'){const briefs=['Sportif vaat · delegeler ilk hedefinizi duymak istiyor.','Mali vaat · yönetim adayları finansman sözünüzü bekliyor.','Tesis ve taraftar · son konuşma sandığı şekillendirecek.'];return {tag:'KONGRE GÜNDEMİ',title:briefs[s.phase],text:'Her sözün vadesi ve ilerideki kararlarla ilişkisi farklıdır.'}}
  if(s.stage==='incident'&&pol(s).event==='derby14'){const mid=v14(s).mid,k=mid?.key;return {tag:'17. HAFTA · DEVRE ARASI',title:k?'FENERBAHÇE '+k.gf+' — '+k.ga+' '+k.opponent.toLocaleUpperCase('tr-TR'):'Devre arası',text:mid?mid.points+' puan · '+mid.goals+' atılan / '+mid.against+' yenilen gol. İlk devre kesinleşti; bu karar kalan 17 maçı etkiler.':''}}
  if(speech){let v=v14(s),p=pol(s),q=speechContext(s,d);const ask=BLOCS.map(b=>b.short+': '+(p.agenda[b.key]?.met?'önceliği karşılandı':p.agenda[b.key]?.title||'beklemede')).join(' · ');return {tag:'KÜRSÜ NABZI',title:v.airtime>=3?'Söylem yorgunluğu yüksek':v.airtime>=2?'İlgi azalıyor':'Delegeler dinliyor',text:(q.reason||'Bu açıklama doğrudan destek kazandırmaz.')+' '+ask}}
  if(s.stage==='board'||s.stage==='rival'||s.stage==='camia'){const key=s.stage==='board'?boardCandidate(s)?.key:s.stage==='rival'?pol(s).negotiation:targetFor(s).key;const m=pol(s).memory[key];const r=pol(s).rivals.find(x=>x.key===key);return {tag:'İLİŞKİ DOSYASI',title:NAMES[key]||'Yönetim',text:(m?.entries.at(-1)?'Son temas: '+m.last+'. ':'İlk doğrudan görüşme. ')+(r?candidateLine(s,key)+'.':'İlişki '+round(s.relations[key]??50)+'%.')}}
  if(s.stage==='incident'&&pol(s).event==='coup15'){const e=v14(s).emergency;return {tag:'OLAĞANÜSTÜ KONGRE · SON GÖRÜŞME',title:NAMES[e.key]+' liste hazırladı',text:candidateLine(s,e.key)+' · Ardından son kürsü ve gerçek oylama.'}}
- if(s.stage==='incident'&&v14(s).early!==null)return {tag:'ACİL DOSYA',title:'İmzadan sonra kriz',text:'Önceki imzanın riski somutlaştı. Normal gündem bu dosyadan sonra devam edecek.'}
- if(s.stage==='season'){const prev=v14(s).recent.at(-1),f=s.cash<20?'Nakit daralıyor. ':s.debt>=230?'Borç yükü yüksek. ':'';return {tag:'MASADAKİ ÖNCELİK',title:['Yeni sezon sözleşmeleri','Kadro dengesi','Kontrat takvimi','Teknik ekip ve sağlık','İlk 11 ve oyun planı','Tesis kararı','Nakit ve vade yönetimi'][s.phase]||'Sezon planı',text:f+(prev?'Önceki karar: '+prev.title+'. ':'')+'Belgenin gecikmeli etkisini ve delege beklentisini karşılaştır.'}}
+ if(s.stage==='incident')return v184IncidentContext(s);
+ if(s.stage==='season'){const prev=(s.decisionJournal||[]).filter(x=>x.year===s.year).at(-1)||(s.choiceLog||[]).filter(x=>x.year===s.year).at(-1),f=s.cash<20?'Nakit daralıyor. ':s.debt>=230?'Borç yükü yüksek. ':'';return {tag:'MASADAKİ ÖNCELİK',title:['Yeni sezon sözleşmeleri','Kadro dengesi','Kontrat takvimi','Teknik ekip ve sağlık','İlk 11 ve oyun planı','Tesis kararı','Nakit ve vade yönetimi'][s.phase]||'Sezon planı',text:f+(prev?'Son kaydedilen karar: '+prev.title+'. ':'')+'Belgenin gecikmeli etkisini ve delege beklentisini karşılaştır.'}}
  return null;
 }
 function renderV14Context(s,d,speech){
  const n=$('v14-context'),x=v14ContextText(s,d,speech);n.hidden=!x;if(!x)return;
- n.className='v14-context'+(s.stage==='incident'&&pol(s).event==='derby14'?' match-event':'');
+ n.className='v14-context'+(s.stage==='incident'?(pol(s).event==='derby14'?' match-event':' cause-'+v184IncidentKind(s)):'');
  n.replaceChildren(make('small','',x.tag),make('strong','',x.title),make('p','',x.text));
 }
 function renderV14Priorities(s){
@@ -3488,9 +3533,21 @@ function v183SponsorFacts(s,sponsor){if(!sponsor)return null;const c=sponsorColl
 function v183FutureCuts(s){
  const totals={};for(const x of s.receivables||[])if(x.due>s.year)totals[x.due]=(totals[x.due]||0)+x.amount;return totals;
 }
+function v184FollowDue(s,f){return (f.due??s.year+(f.next?1:0))+'. sezon · '+(f.next?'açılış':'bilanço')}
+function v184FollowValues(f){return [f.cash?signedMoney(f.cash):'',f.support?'Kongre '+uxSigned(f.support)+' puan':''].filter(Boolean).join(' · ')||'Ek sayısal etki yok'}
+function v184Pending(s){return (pol(s).consequences||[]).filter(x=>x.due>=s.year)}
+function v184RenderPending(s,root,pending,wasOpen){
+ if(!pending.length)return;
+ const d=make('details','');d.id='v184-pending';d.open=wasOpen;
+ d.append(make('summary','','Bekleyen karar etkileri · '+pending.length+' kayıt'));
+ for(const f of pending.slice().sort((a,b)=>a.due-b.due)){
+  const row=make('div','v184-pending-row');row.append(make('strong','',f.source||'Önceki karar'),make('span','',v184FollowDue(s,f)+' · '+v184FollowValues(f)),make('p','',f.text));d.append(row);
+ }
+ d.append(make('p','','Bunlar vadesinde ayrıca işlenir; yukarıdaki kasa tahmini henüz bu etkileri içermez.'));root.append(d);
+}
 function v183RenderObligations(s,f){
  const root=$('v183-obligations'),active=v183SeasonOpen(s),c=active?v183SponsorFacts(s,s.sponsor):null;
- const future=v183FutureCuts(s);root.hidden=!(c||(active&&(f.pledged||f.interest))||Object.keys(future).length);
+ const future=v183FutureCuts(s),pending=v184Pending(s),wasOpen=!!root.querySelector?.('#v184-pending')?.open;root.hidden=!(c||(active&&(f.pledged||f.interest))||Object.keys(future).length||pending.length);
  root.replaceChildren();if(root.hidden)return;
  root.append(make('h4','',c?'ÖDEME TAKVİMİ · '+c.name:active?'SEZON SONU · ÖDEME TAKVİMİ':'İLERİ SEZON · ÖDEME TAKVİMİ'));
  const dl=make('dl',''),add=(label,value,cls='')=>dl.append(make('dt','',label),make('dd',cls,value));
@@ -3498,7 +3555,8 @@ function v183RenderObligations(s,f){
  if(active&&f.interest)add('Tahmini faiz gideri',signedMoney(-f.interest));
  if(active&&f.pledged)add('Vadesi gelen temlik kesintisi',signedMoney(-f.pledged));
  for(const year of Object.keys(future).sort((a,b)=>a-b))add(year+'. sezon kesintisi',signedMoney(-future[year]));
- root.append(dl,make('p','',c?'Peşinat kasaya işlendi. Tahsilat kesinleşmedi; kasa tahmini beklenen tutarı kullanır. İleri sezon kesintileri kendi vadesinde düşer.':'Kesintiler vadesi gelen sezonda kasadan düşer.'));
+ if(dl.children.length)root.append(dl,make('p','',c?'Peşinat kasaya işlendi. Tahsilat kesinleşmedi; kasa tahmini beklenen tutarı kullanır. İleri sezon kesintileri kendi vadesinde düşer.':'Kesintiler vadesi gelen sezonda kasadan düşer.'));
+ v184RenderPending(s,root,pending,wasOpen);
 }
 function v18Preview(s,d,includeLater=false){
  const draft=JSON.parse(JSON.stringify(s));apply(draft,d);
@@ -3543,7 +3601,7 @@ function v18RenderCompare(s,docs){
  $('v181-compare-position').textContent=(alternatives.indexOf(right)+1)+' / '+alternatives.length;
  $('v181-left-title').textContent=list[left].title;$('v181-right-title').textContent=list[right].title;
  const pair=[list[left],list[right]],includeLater=v183SeasonOpen(s)&&pair.some(v183FinanceRelevant),previews=pair.map(d=>v18Preview(s,d,includeLater)),get=(p,k)=>p.changes.find(x=>x.key===k)?.value||0;
- const later=$('v183-compare-later');later.replaceChildren();later.hidden=!includeLater;
+ const hasFollow=pair.some(d=>d.follow),showLater=includeLater||hasFollow,later=$('v183-compare-later');later.replaceChildren();later.hidden=!showLater;
  if(includeLater){
   const header=make('tr','v183-later-heading'),title=make('th','','SEZON SONU · TAHMİN');title.setAttribute('colspan','3');header.append(title);later.append(header);
   if(pair.some(d=>d.sponsor)){
@@ -3561,8 +3619,15 @@ function v18RenderCompare(s,docs){
    for(const y of years){const [x,z]=previews.map(p=>p.future[y]||0);v181CompareRow(later,y+'. sezon',signedMoney(-x),signedMoney(-z))}
   }
  }
+ if(hasFollow){
+  const tr=make('tr','v183-later-heading'),th=make('th','','KARARIN GECİKMELİ ETKİSİ');th.setAttribute('colspan','3');tr.append(th);later.append(tr);
+  const [a,b]=pair.map(d=>d.follow),when=f=>f?v184FollowDue(s,f):'Ek taahhüt yok';
+  v181CompareRow(later,'Vade',when(a),when(b));
+  v181CompareRow(later,'Ek nakit',signedMoney(a?.cash||0),signedMoney(b?.cash||0));
+  v181CompareRow(later,'Ek kongre',uxSigned(a?.support||0)+' puan',uxSigned(b?.support||0)+' puan');
+ }
  primary.replaceChildren();extra.replaceChildren();
- if(includeLater){const tr=make('tr','v183-later-heading'),th=make('th','','DİĞER İLK ETKİLER');th.setAttribute('colspan','3');tr.append(th);extra.append(tr)}
+ if(showLater){const tr=make('tr','v183-later-heading'),th=make('th','','DİĞER İLK ETKİLER');th.setAttribute('colspan','3');tr.append(th);extra.append(tr)}
  const support=pair.map(d=>projectedSupport(s,d)),label=(d,n)=>s.stage==='campaign'?supportHint(n):MEDIA_IDS.includes(d.id)?speechRangeText(s,d):uxSigned(n)+' puan';
  v181CompareRow(primary,'Kongre',label(pair[0],support[0]),label(pair[1],support[1]),deltaTone(support[0]),deltaTone(support[1]));
  for(const [k,name] of [['cash','Nakit'],['debt','Borç']]){
